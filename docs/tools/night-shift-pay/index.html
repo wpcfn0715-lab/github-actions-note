@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>夜勤手当（深夜割増）計算ツール｜夜勤・交代勤務ツール</title>
+  <meta name="description" content="時給・勤務時間・休憩を入れるだけで、22時〜翌5時の深夜割増（25%以上）を含めた夜勤1回分の給与の目安を計算します。時間外割増や月の合計にも対応。無料・登録不要。">
+  <meta property="og:title" content="夜勤手当（深夜割増）計算ツール">
+  <meta property="og:description" content="時給・勤務時間・休憩から、深夜割増込みの夜勤1回分の給与の目安を計算します。">
+  <meta property="og:type" content="website">
+  <meta name="theme-color" content="#1b2550">
+  <link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container">
+      <a class="site-title" href="../../">夜勤<span>・</span>交代勤務ツール</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <nav class="breadcrumb" aria-label="パンくずリスト"><a href="../../">トップ</a> › 夜勤手当計算</nav>
+    <h1>夜勤手当（深夜割増）計算ツール</h1>
+    <p class="lead">時給・勤務時間・休憩を入れると、22時〜翌5時の深夜割増を含めた「夜勤1回あたりの給与の目安」を計算します。</p>
+
+    <form id="calc-form" class="card" novalidate>
+      <div class="field">
+        <label for="wage">時給</label>
+        <div class="input-unit">
+          <input id="wage" name="wage" type="number" inputmode="numeric" min="1" step="1" value="1200" required>
+          <span class="unit">円</span>
+        </div>
+      </div>
+
+      <div class="row-2">
+        <div class="field">
+          <label for="start">勤務開始</label>
+          <input id="start" name="start" type="time" value="22:00" required>
+        </div>
+        <div class="field">
+          <label for="end">勤務終了</label>
+          <input id="end" name="end" type="time" value="07:00" required>
+        </div>
+      </div>
+      <p class="hint" style="margin-top:-8px;margin-bottom:16px">終了が開始より前の時刻なら「翌日」として計算します（例：22:00〜07:00）。</p>
+
+      <div class="field">
+        <span class="label" id="breaks-label">休憩（仮眠を含む）</span>
+        <div id="breaks" role="group" aria-labelledby="breaks-label"></div>
+        <button type="button" id="add-break" class="btn btn-ghost">＋ 休憩を追加</button>
+        <span class="hint">休憩の始まる時刻と長さを入れてください。深夜帯の休憩は割増の対象外になるため、時刻で区別しています。休憩がない場合は行を削除してください。</span>
+      </div>
+
+      <details class="advanced">
+        <summary>詳しい設定（割増率・時間外・月の回数）</summary>
+
+        <div class="field">
+          <label for="night-rate">深夜割増率</label>
+          <div class="input-unit">
+            <input id="night-rate" name="nightRate" type="number" inputmode="decimal" min="25" step="1" value="25">
+            <span class="unit">%</span>
+          </div>
+          <span class="hint">法律上の下限は25%です。会社がそれ以上を払う場合は変更してください。</span>
+        </div>
+
+        <div class="field">
+          <label class="checkbox">
+            <input id="include-overtime" name="includeOvertime" type="checkbox">
+            <span>1日8時間を超えた分に時間外割増を含める</span>
+          </label>
+          <span class="hint">2交代の長時間夜勤などで「変形労働時間制」が使われている場合は、8時間を超えても時間外にならないことがあります。分からなければオフのままがおすすめです。</span>
+        </div>
+
+        <div class="field" id="overtime-rate-field" hidden>
+          <label for="overtime-rate">時間外割増率</label>
+          <div class="input-unit">
+            <input id="overtime-rate" name="overtimeRate" type="number" inputmode="decimal" min="25" step="1" value="25">
+            <span class="unit">%</span>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="shifts">月の夜勤回数（任意）</label>
+          <div class="input-unit">
+            <input id="shifts" name="shiftsPerMonth" type="number" inputmode="numeric" min="1" max="31" step="1" placeholder="例：8">
+            <span class="unit">回</span>
+          </div>
+          <span class="hint">入れると、同じ勤務を月にこの回数した場合の目安も表示します。</span>
+        </div>
+      </details>
+
+      <button type="submit" class="btn btn-primary">計算する</button>
+    </form>
+
+    <section id="result" class="card" aria-live="polite" hidden>
+      <h2>計算結果（目安）</h2>
+      <div id="result-body"></div>
+    </section>
+
+    <section class="card notice" id="basis">
+      <h2>計算の根拠</h2>
+      <h3>深夜割増（夜勤手当）</h3>
+      <p>労働基準法第37条第4項により、<strong>22時から翌朝5時まで</strong>に働いた時間には、通常の賃金の<strong>25%以上</strong>の割増賃金を支払う必要があります。このツールでは、その時間帯に実際に働いた時間（休憩を除く）に割増率をかけています。</p>
+      <p class="formula">深夜割増 ＝ 時給 × 深夜帯の実働時間 × 深夜割増率</p>
+
+      <h3>時間外割増（任意）</h3>
+      <p>労働基準法第32条・第37条第1項により、1日8時間を超えて働いた分には25%以上の割増が付きます。深夜と重なった時間は「時間外25%＋深夜25%＝50%以上」になります。チェックを入れた場合のみ、実働8時間を超えた時点以降の時間に加算します。</p>
+      <p class="formula">時間外割増 ＝ 時給 × 8時間を超えた実働時間 × 時間外割増率</p>
+
+      <h3>合計</h3>
+      <p class="formula">合計 ＝ 時給 × 実働時間（基本分） ＋ 深夜割増 ＋ 時間外割増</p>
+      <p>時間は1分単位で数え、金額は最後に1円未満を四捨五入しています（内訳の合計と1円ずれることがあります）。</p>
+
+      <h3>計算例</h3>
+      <p>時給1,200円、22:00〜翌7:00、2:00から60分休憩の場合</p>
+      <ul>
+        <li>実働：9時間 − 休憩1時間 ＝ 8時間 → 基本分 1,200円 × 8 ＝ 9,600円</li>
+        <li>深夜帯（22:00〜5:00）の実働：7時間 − 休憩1時間 ＝ 6時間 → 深夜割増 1,200円 × 6 × 25% ＝ 1,800円</li>
+        <li>合計：<strong>11,400円</strong></li>
+      </ul>
+    </section>
+
+    <section class="card notice" id="caution">
+      <h2>ご注意（概算です）</h2>
+      <ul>
+        <li>このツールの結果は<strong>あくまで概算・目安</strong>です。実際の支給額は、勤務先の就業規則・雇用契約・給与明細でご確認ください。</li>
+        <li>所得税・社会保険料などの控除前の金額（額面）です。交通費や夜勤手当の定額支給（例：「夜勤1回◯円」）、各種手当は含みません。</li>
+        <li>月給制の方は、時給に換算した額（月給 ÷ 月の所定労働時間。一部の手当は除外）を入れると近い値になります。</li>
+        <li>休日労働（35%以上）、月60時間を超える時間外労働（50%以上）、変形労働時間制・フレックスタイム制の細かな計算には対応していません。</li>
+        <li>管理監督者であっても深夜割増は支払い対象です。一方、勤務先によっては割増率が25%より高い場合があります。</li>
+        <li>計算に関するご不明点は、勤務先の担当者や、お近くの労働基準監督署・総合労働相談コーナーにご相談ください。</li>
+        <li>入力内容はお使いの端末の中だけで計算され、サーバーには送信されません。</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>このサイトのツールは目安を出すためのものです。正確な金額は勤務先の就業規則・給与明細でご確認ください。</p>
+      <p><a href="../../">ツール一覧に戻る</a></p>
+    </div>
+  </footer>
+
+  <script src="calc.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

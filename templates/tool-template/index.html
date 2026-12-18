@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>【ツール名】｜夜勤・交代勤務ツール</title>
+  <meta name="description" content="【ツールの説明を1〜2文で】">
+  <meta property="og:title" content="【ツール名】">
+  <meta property="og:description" content="【ツールの説明】">
+  <meta property="og:type" content="website">
+  <meta name="theme-color" content="#1b2550">
+  <link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container">
+      <a class="site-title" href="../../">夜勤<span>・</span>交代勤務ツール</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <nav class="breadcrumb" aria-label="パンくずリスト"><a href="../../">トップ</a> › 【ツール名】</nav>
+    <h1>【ツール名】</h1>
+    <p class="lead">【何ができるツールか】</p>
+
+    <form id="calc-form" class="card" novalidate>
+      <div class="field">
+        <label for="value1">【入力項目】</label>
+        <input id="value1" name="value1" type="number" inputmode="numeric">
+      </div>
+      <button type="submit" class="btn btn-primary">計算する</button>
+    </form>
+
+    <section id="result" class="card" aria-live="polite" hidden>
+      <h2>計算結果（目安）</h2>
+      <div id="result-body"></div>
+    </section>
+
+    <section class="card notice">
+      <h2>計算の根拠</h2>
+      <p>【根拠となる法律・計算式】</p>
+    </section>
+
+    <section class="card notice">
+      <h2>ご注意（概算です）</h2>
+      <ul>
+        <li>このツールの結果はあくまで概算・目安です。</li>
+        <li>入力内容はお使いの端末の中だけで計算され、サーバーには送信されません。</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>このサイトのツールは目安を出すためのものです。</p>
+      <p><a href="../../">ツール一覧に戻る</a></p>
+    </div>
+  </footer>
+
+  <script src="calc.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

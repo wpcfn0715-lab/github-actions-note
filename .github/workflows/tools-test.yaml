@@ -1,0 +1,26 @@
+# ツールサイト（docs/）の計算テストを、push やプルリクエストのたびに自動で実行します
+name: Tools Test
+
+on:
+  push:
+    paths:
+      - 'docs/**'
+      - 'tests/**'
+      - 'package.json'
+      - '.github/workflows/tools-test.yaml'
+  pull_request:
+    paths:
+      - 'docs/**'
+      - 'tests/**'
+      - 'package.json'
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm test

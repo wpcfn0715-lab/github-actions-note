@@ -163,3 +163,52 @@ node login-note.mjs
 - [AI SDK (Anthropic)](https://sdk.vercel.ai/docs)
 - [Tavily API](https://docs.tavily.com/)
 - [Playwright](https://playwright.dev/)
+
+---
+
+# 夜勤・交代勤務ツールサイト（`docs/`）
+
+夜勤・交代勤務の人向けの無料ツールサイトです。HTML/CSS/JavaScript だけで動き、サーバーは不要です。GitHub Pages で `docs/` フォルダを公開します。
+
+## フォルダ構成
+
+```
+docs/                         ← ここが公開されるサイト
+├─ index.html                 トップページ（ツール一覧）
+├─ .nojekyll                  GitHub Pages にそのまま公開させるための空ファイル
+├─ assets/css/style.css       全ツール共通のデザイン
+└─ tools/
+   └─ night-shift-pay/        夜勤手当（深夜割増）計算
+      ├─ index.html           画面
+      ├─ calc.js              計算ロジック（画面に依存しない → テストできる）
+      └─ app.js               画面の操作
+templates/tool-template/      新しいツールのひな形（公開されません）
+tests/                        計算のテスト
+```
+
+## テスト
+
+```bash
+npm test
+```
+
+Node.js 22 以上で動きます（追加のインストールは不要）。GitHub に push すると `Tools Test` ワークフローでも自動実行されます。
+
+## 手元で表示を確認する
+
+```bash
+cd docs
+python3 -m http.server 8000
+# ブラウザで http://localhost:8000 を開く
+```
+
+`index.html` をダブルクリックして開くと、フォルダへのリンク（`tools/night-shift-pay/`）が開けません。上の方法か、公開後のURLで確認してください。
+
+## ツールの追加方法
+
+1. `templates/tool-template/` を `docs/tools/<ツール名>/` にコピー（例：`docs/tools/sleep-schedule/`）
+2. `calc.js` に計算、`app.js` に画面の操作、`index.html` に入力欄・根拠・注意書きを書く
+   - `calc.js` の `root.MyTool` はツールごとの名前に変え、`app.js` の `window.MyTool` も合わせる
+3. `tests/<ツール名>.test.js` を作り、手計算した例でテストを書く（`tests/night-shift-pay.test.js` が見本）
+4. `docs/index.html` の `<ul class="tool-list">` に `<li>…</li>` を1つ追加
+5. `npm test` が通ったら push
