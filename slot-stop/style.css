@@ -1,0 +1,153 @@
+/* 落ち着いた色だけを使い、点滅や派手な演出は入れない */
+:root {
+  --bg: #f4f6f5;
+  --card: #ffffff;
+  --text: #22302f;
+  --muted: #5c6b69;
+  --main: #2f5d62;
+  --main-dark: #234649;
+  --line: #d6dedc;
+  --danger: #8a3b3b;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #161c1c;
+    --card: #212a2a;
+    --text: #e4ecea;
+    --muted: #a3b3b0;
+    --main: #5f9ea0;
+    --main-dark: #4b8486;
+    --line: #34403f;
+    --danger: #d08a8a;
+  }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+  font-size: 17px;
+}
+main {
+  max-width: 520px;
+  margin: 0 auto;
+  padding: calc(16px + env(safe-area-inset-top)) 16px calc(90px + env(safe-area-inset-bottom));
+}
+h1 { font-size: 1.4rem; margin: 8px 0 16px; }
+h2 { font-size: 1rem; margin: 0 0 8px; color: var(--muted); }
+.app-title { text-align: center; color: var(--muted); font-weight: 600; font-size: 1rem; }
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 16px;
+  margin: 12px 0;
+}
+.stats { text-align: center; }
+.stat-label { margin: 0; color: var(--muted); }
+.stat-big { font-size: 3.4rem; font-weight: 700; margin: 0; line-height: 1.2; }
+.stat-big small { font-size: 1.2rem; margin-left: 4px; }
+.stat-sub { margin: 4px 0 0; }
+.note { color: var(--muted); font-size: 0.9rem; }
+.hint { text-align: center; color: var(--muted); font-size: 0.9rem; margin-top: 8px; }
+.resume { text-align: center; }
+
+button { font: inherit; cursor: pointer; }
+.btn-urge {
+  display: block;
+  width: 100%;
+  min-height: 140px;
+  margin-top: 20px;
+  border: none;
+  border-radius: 20px;
+  background: var(--main);
+  color: #fff;
+  font-size: 1.8rem;
+  font-weight: 700;
+}
+.btn-urge:active { background: var(--main-dark); }
+.btn-main, .btn-sub, .btn-choice, .btn-danger {
+  display: block;
+  width: 100%;
+  min-height: 52px;
+  border-radius: 12px;
+  margin: 10px 0;
+  padding: 10px;
+}
+.btn-main, .btn-choice { background: var(--main); color: #fff; border: none; font-weight: 600; }
+.btn-sub { background: transparent; color: var(--text); border: 1px solid var(--line); }
+.btn-danger { background: transparent; color: var(--danger); border: 1px solid var(--danger); margin-top: 28px; }
+.link { background: none; border: none; color: var(--main); text-decoration: underline; padding: 8px; }
+.link.small { display: block; margin: 16px auto; font-size: 0.9rem; color: var(--muted); }
+.row { display: flex; gap: 10px; }
+.row > * { flex: 1; }
+
+.timer-lead { font-size: 1.2rem; text-align: center; margin: 16px 0 0; }
+.timer-clock {
+  text-align: center;
+  font-size: 4rem;
+  font-weight: 700;
+  margin: 4px 0 8px;
+  font-variant-numeric: tabular-nums;
+}
+.plain-list { margin: 0; padding-left: 1.2em; }
+.plain-list li { margin: 4px 0; }
+
+label { display: block; margin: 14px 0; font-weight: 600; }
+label.radio { font-weight: normal; margin: 8px 0; }
+fieldset { border: 1px solid var(--line); border-radius: 12px; margin: 14px 0; padding: 8px 14px; }
+legend { font-weight: 600; padding: 0 4px; }
+input[type="date"], input[type="number"], select, textarea {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  padding: 10px;
+  font: inherit;
+  font-weight: normal;
+  color: var(--text);
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.error { color: var(--danger); }
+.message {
+  background: var(--card);
+  border-left: 4px solid var(--main);
+  padding: 10px 12px;
+  border-radius: 8px;
+}
+
+.record-list { list-style: none; padding: 0; margin: 0; }
+.record-list li button {
+  width: 100%;
+  text-align: left;
+  background: var(--card);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px 14px;
+  margin: 8px 0;
+}
+.rec-top { display: flex; justify-content: space-between; gap: 8px; }
+.rec-date { font-weight: 600; }
+.rec-sub { color: var(--muted); font-size: 0.9rem; }
+
+.tabbar {
+  position: fixed;
+  left: 0; right: 0; bottom: 0;
+  display: flex;
+  background: var(--card);
+  border-top: 1px solid var(--line);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.tabbar button {
+  flex: 1;
+  min-height: 56px;
+  background: none;
+  border: none;
+  color: var(--muted);
+}
+.tabbar button[aria-current="page"] { color: var(--main); font-weight: 700; }
+[hidden] { display: none !important; }

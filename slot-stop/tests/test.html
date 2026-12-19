@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>テスト</title>
+  <style>
+    body { font-family: sans-serif; padding: 16px; line-height: 1.6; }
+    .ok { color: #2a6b2a; } .ng { color: #a33; font-weight: bold; }
+    #summary { font-size: 1.3rem; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <h1>テスト結果</h1>
+  <p id="summary">実行中…</p>
+  <ul id="out"></ul>
+  <script type="module">
+    import { logicTests } from './logic-tests.js';
+    import * as db from '../db.js';
+    import { timerRemaining, TIMER_MS, countSafeDays } from '../logic.js';
+
+    // 本番の記録を消さないよう、テスト専用の保存庫を使う
+    const TEST_DB = 'slot-stop-test';
+    const wipe = () => new Promise((res) => {
+      db.closeDB();
+      const r = indexedDB.deleteDatabase(TEST_DB);
+      r.onsuccess = r.onerror = r.onblocked = () => res();
+    });
+
+    const dbTests = [
+      ['記録を追加して読み出せる', async (eq) => {
+        const id = await db.addRecord({ date: '2026-12-19', result: 'resisted', trigger: '暇', amount: 0, memo: '' });
+        const r = await db.getRecord(id);
+        eq(r.trigger, '暇');
+      }],
+      ['記録を編集できる', async (eq) => {
+        const id = await db.addRecord({ date: '2026-12-18', result: 'played', trigger: '', amount: 3000, memo: '' });
+        const r = await db.getRecord(id);
+        await db.updateRecord({ ...r, amount: 5000, memo: '直した' });
+        const r2 = await db.getRecord(id);
+        eq(r2.amount, 5000); eq(r2.memo, '直した'); eq(r2.createdAt, r.createdAt);
+      }],
+      ['記録を削除すると、その1件だけ消える', async (eq) => {
+        const a = await db.addRecord({ date: '2026-12-01', result: 'played', trigger: '', amount: 0, memo: '' });
+        const b = await db.addRecord({ date: '2026-12-02', result: 'resisted', trigger: '', amount: 0, memo: '' });
+        const before = (await db.listRecords()).length;
+        await db.deleteRecord(a);
+        const after = await db.listRecords();
+        eq(after.length, before - 1);
+        eq(await db.getRecord(a), undefined);
+        eq(after.some((r) => r.id === b), true);
+      }],
+      ['打った記録を削除すると、合計が1日戻る', async (eq) => {
+        await wipe();
+        const id = await db.addRecord({ date: '2026-12-05', result: 'played', trigger: '', amount: 0, memo: '' });
+        eq(countSafeDays('2026-12-01', '2026-12-10', await db.listRecords()), 9);
+        await db.deleteRecord(id);
+        eq(countSafeDays('2026-12-01', '2026-12-10', await db.listRecords()), 10);
+      }],
+      ['新しい日付順に並ぶ', async (eq) => {
+        await wipe();
+        await db.addRecord({ date: '2026-12-01', result: 'resisted' });
+        await db.addRecord({ date: '2026-12-03', result: 'resisted' });
+        await db.addRecord({ date: '2026-12-02', result: 'resisted' });
+        eq((await db.listRecords()).map((r) => r.date).join(','), '2026-12-03,2026-12-02,2026-12-01');
+      }],
+      ['タイマー：開き直し（保存庫をつなぎ直し）ても残り時間が正しい', async (eq) => {
+        const startedAt = Date.now() - 6 * 60000; // 6分前に開始したことにする
+        await db.setKV('timer', { startedAt });
+        db.closeDB(); // アプリを閉じたのと同じ状態
+        const t = await db.getKV('timer'); // 開き直して読み出す
+        eq(t.startedAt, startedAt);
+        const left = timerRemaining(t.startedAt, Date.now());
+        eq(left > 8.9 * 60000 && left <= 9 * 60000, true);
+      }],
+      ['タイマー：終了後に消せる', async (eq) => {
+        await db.deleteKV('timer');
+        eq(await db.getKV('timer'), null);
+      }],
+    ];
+
+    const out = document.getElementById('out');
+    let pass = 0, fail = 0;
+    const eq = (a, b) => { if (a !== b) throw new Error(`期待 ${JSON.stringify(b)} / 実際 ${JSON.stringify(a)}`); };
+    const line = (ok, name, msg) => {
+      const li = document.createElement('li');
+      li.className = ok ? 'ok' : 'ng';
+      li.textContent = (ok ? 'OK  ' : 'NG  ') + name + (msg ? ' - ' + msg : '');
+      out.append(li);
+      ok ? pass++ : fail++;
+    };
+
+    for (const [name, fn] of logicTests) {
+      try { fn(eq); line(true, name); } catch (e) { line(false, name, e.message); }
+    }
+    await wipe();
+    db.useDatabase(TEST_DB);
+    for (const [name, fn] of dbTests) {
+      try { await fn(eq); line(true, name); } catch (e) { line(false, name, e.message); }
+    }
+    await wipe();
+    const s = document.getElementById('summary');
+    s.textContent = `${pass} / ${pass + fail} 件成功` + (fail ? '（失敗あり）' : '');
+    s.className = fail ? 'ng' : 'ok';
+    document.title = fail ? 'FAIL' : 'PASS';
+  </script>
+</body>
+</html>

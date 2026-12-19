@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#2f5d62">
+  <!-- 外部への通信を一切させないための設定（CSP＝読み込んでよい先の制限） -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>15分やり過ごす</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <!-- ホーム -->
+    <section id="view-home" class="view">
+      <h1 class="app-title">15分やり過ごす</h1>
+      <div class="card stats">
+        <p class="stat-label">打たなかった日の合計</p>
+        <p class="stat-big"><span id="safe-days">0</span><small>日</small></p>
+        <p class="stat-sub" id="streak-text"></p>
+        <p class="note">打ってしまった日があっても、この合計は0に戻りません。</p>
+      </div>
+      <button id="btn-urge" class="btn-urge" type="button">今、打ちたい</button>
+      <p class="hint">押すと15分のタイマーが始まります。</p>
+      <p id="timer-resume" class="resume" hidden>
+        タイマーが進んでいます。<button type="button" id="btn-resume" class="link">開く</button>
+      </p>
+    </section>
+
+    <!-- 15分タイマー -->
+    <section id="view-timer" class="view" hidden>
+      <div id="timer-running">
+        <p class="timer-lead">15分だけ、待ってみましょう。</p>
+        <p class="timer-clock" id="timer-clock" aria-live="polite">15:00</p>
+        <div class="card">
+          <h2>やめたい理由</h2>
+          <ul id="timer-reasons" class="plain-list"></ul>
+        </div>
+        <div class="card">
+          <h2>代わりにやること</h2>
+          <ul id="timer-alts" class="plain-list"></ul>
+        </div>
+        <button type="button" id="btn-timer-cancel" class="link small">タイマーを中止する（記録しない）</button>
+      </div>
+      <div id="timer-done" hidden>
+        <p class="timer-lead">15分たちました。</p>
+        <p>いまの状態に近いほうを選んでください。</p>
+        <button type="button" class="btn-choice" data-result="resisted">打たずにすんだ</button>
+        <button type="button" class="btn-choice" data-result="played">打ってしまった</button>
+        <button type="button" class="btn-choice" data-result="otherbet">ほかの賭けをした</button>
+        <button type="button" id="btn-timer-extend" class="link">もう15分待つ</button>
+      </div>
+    </section>
+
+    <!-- 記録 -->
+    <section id="view-records" class="view" hidden>
+      <h1>記録</h1>
+      <button type="button" id="btn-new-record" class="btn-main">記録を追加</button>
+      <ul id="record-list" class="record-list"></ul>
+      <p id="record-empty" class="note">まだ記録はありません。</p>
+    </section>
+
+    <!-- 記録の入力・編集 -->
+    <section id="view-form" class="view" hidden>
+      <h1 id="form-title">記録を追加</h1>
+      <p id="form-message" class="message" hidden></p>
+      <form id="record-form" novalidate>
+        <label>日付<input type="date" name="date" required></label>
+        <fieldset>
+          <legend>結果</legend>
+          <label class="radio"><input type="radio" name="result" value="resisted"> 打たずにすんだ</label>
+          <label class="radio"><input type="radio" name="result" value="played"> 打ってしまった</label>
+          <label class="radio"><input type="radio" name="result" value="otherbet"> ほかの賭けをした（競艇・競馬など）</label>
+        </fieldset>
+        <label>きっかけ
+          <select name="trigger" id="trigger-select"><option value="">（選ばない）</option></select>
+        </label>
+        <label>使った額（円）<input type="number" name="amount" inputmode="numeric" min="0" step="1" placeholder="0"></label>
+        <label>メモ<textarea name="memo" rows="3" maxlength="2000"></textarea></label>
+        <p id="form-error" class="error" hidden></p>
+        <div class="row">
+          <button type="submit" class="btn-main">保存</button>
+          <button type="button" id="btn-form-cancel" class="btn-sub">戻る</button>
+        </div>
+        <button type="button" id="btn-delete" class="btn-danger" hidden>この記録を削除</button>
+      </form>
+    </section>
+
+    <!-- 設定 -->
+    <section id="view-settings" class="view" hidden>
+      <h1>設定</h1>
+      <form id="settings-form">
+        <label>やめたい理由（1行に1つ）
+          <textarea name="reasons" rows="5" placeholder="例：家族との時間を守りたい&#10;例：貯金を増やしたい"></textarea>
+        </label>
+        <label>代わりにやること（1行に1つ）
+          <textarea name="alts" rows="5"></textarea>
+        </label>
+        <label>数え始めた日<input type="date" name="startDate" required></label>
+        <p id="settings-saved" class="message" hidden>保存しました。</p>
+        <button type="submit" class="btn-main">保存</button>
+      </form>
+    </section>
+  </main>
+
+  <nav class="tabbar">
+    <button type="button" data-view="home">ホーム</button>
+    <button type="button" data-view="records">記録</button>
+    <button type="button" data-view="settings">設定</button>
+  </nav>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
