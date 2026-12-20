@@ -145,9 +145,66 @@ input[type="date"], input[type="number"], select, textarea {
 .tabbar button {
   flex: 1;
   min-height: 56px;
+  padding: 0 2px;
+  font-size: 0.95rem;
   background: none;
   border: none;
   color: var(--muted);
 }
 .tabbar button[aria-current="page"] { color: var(--main); font-weight: 700; }
 [hidden] { display: none !important; }
+
+/* ---- 考え方・ヒント ---- */
+.letter {
+  background: var(--card);
+  border-left: 4px solid var(--main);
+  border-radius: 8px;
+  padding: 10px 12px;
+  margin: 8px 0 0;
+  white-space: pre-wrap;
+}
+.stage-card { border-color: var(--main); }
+.stage-step { margin: 0; color: var(--muted); font-size: 0.85rem; }
+.stage-title { color: var(--text); font-size: 1.15rem; margin: 2px 0 8px; }
+.section-h { margin: 24px 0 4px; }
+.thought { padding: 0; }
+.thought summary { padding: 14px 16px; cursor: pointer; font-weight: 600; }
+.thought p { margin: 0; padding: 0 16px 14px; }
+.check-list { list-style: none; margin: 0; padding: 0; }
+.check-list li { margin: 8px 0; }
+
+/* 衝動の強さ 0〜10 */
+.urge-card h2 { font-size: 0.9rem; }
+.urge-scale { display: grid; grid-template-columns: repeat(11, 1fr); gap: 4px; }
+.urge-scale button {
+  min-height: 40px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 0.95rem;
+}
+.urge-scale button[aria-pressed="true"] { background: var(--main); color: #fff; border-color: var(--main); }
+.urge-compare { margin: 10px 0 0; font-weight: 600; }
+
+/* 呼吸ガイド：4秒でふくらみ、6秒でしぼむ */
+.breath { text-align: center; padding-top: 8px; }
+.breath-circle {
+  width: 120px;
+  height: 120px;
+  margin: 12px auto;
+  border-radius: 50%;
+  background: var(--main);
+  opacity: 0.35;
+  animation: breathe 10s ease-in-out infinite;
+}
+@keyframes breathe {
+  0%   { transform: scale(0.55); }
+  40%  { transform: scale(1); }
+  100% { transform: scale(0.55); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .breath-circle { animation: none; transform: scale(0.8); }
+}
+.breath-text { font-size: 1.3rem; font-weight: 600; margin: 4px 0; }

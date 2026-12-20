@@ -84,3 +84,38 @@ export const logicTests = [
     eq(threw, true);
   }],
 ];
+
+// ---- ヒントの段階・衝動の強さ ----
+import { stageIndex, normalizeUrge } from '../logic.js';
+import { STAGES } from '../hints.js';
+logicTests.push(
+  ['ヒント：開始直後は1段階目', (eq) => eq(stageIndex(0, STAGES), 0)],
+  ['ヒント：2分59秒は1段階目、3分で2段階目', (eq) => {
+    eq(stageIndex(179000, STAGES), 0);
+    eq(stageIndex(180000, STAGES), 1);
+  }],
+  ['ヒント：7分で3段階目、11分で4段階目', (eq) => {
+    eq(stageIndex(7 * 60000, STAGES), 2);
+    eq(stageIndex(11 * 60000, STAGES), 3);
+  }],
+  ['ヒント：15分以降も最後の段階のまま', (eq) => eq(stageIndex(99 * 60000, STAGES), 3)],
+  ['ヒント：段階は0分から15分まですき間なくつながる', (eq) => {
+    eq(STAGES[0].from, 0);
+    for (let i = 1; i < STAGES.length; i++) eq(STAGES[i].from, STAGES[i - 1].to);
+    eq(STAGES[STAGES.length - 1].to, 15);
+  }],
+  ['衝動の強さ：空はnull、0と10はOK', (eq) => {
+    eq(normalizeUrge(''), null);
+    eq(normalizeUrge('0'), 0);
+    eq(normalizeUrge(10), 10);
+  }],
+  ['衝動の強さ：11や小数はエラー', (eq) => {
+    let n = 0;
+    for (const v of [11, -1, 2.5, 'abc']) { try { normalizeUrge(v); } catch { n++; } }
+    eq(n, 4);
+  }],
+  ['古い記録（衝動なし）も読み込める', (eq) => {
+    const r = normalizeRecord({ date: '2026-12-19', result: 'resisted' });
+    eq(r.urgeStart, null); eq(r.urgeEnd, null);
+  }],
+);

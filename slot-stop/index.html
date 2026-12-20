@@ -30,8 +30,27 @@
     <!-- 15分タイマー -->
     <section id="view-timer" class="view" hidden>
       <div id="timer-running">
+        <p id="timer-letter" class="letter" hidden></p>
         <p class="timer-lead">15分だけ、待ってみましょう。</p>
         <p class="timer-clock" id="timer-clock" aria-live="polite">15:00</p>
+
+        <div class="card urge-card">
+          <h2 id="urge-start-label">いまの衝動の強さ（0〜10・入れなくてもOK）</h2>
+          <div class="urge-scale" id="urge-start" role="group" aria-labelledby="urge-start-label"></div>
+        </div>
+
+        <div class="card stage-card">
+          <p class="stage-step" id="stage-step"></p>
+          <h2 id="stage-title" class="stage-title"></h2>
+          <ul id="stage-body" class="plain-list"></ul>
+          <button type="button" id="btn-breath" class="btn-sub">呼吸ガイドを開く</button>
+          <div id="breath" class="breath" hidden>
+            <div class="breath-circle" aria-hidden="true"></div>
+            <p class="breath-text" id="breath-text" aria-live="polite">吸って</p>
+            <p class="note">4秒かけて吸って、6秒かけて吐きます。</p>
+          </div>
+        </div>
+
         <div class="card">
           <h2>やめたい理由</h2>
           <ul id="timer-reasons" class="plain-list"></ul>
@@ -44,6 +63,11 @@
       </div>
       <div id="timer-done" hidden>
         <p class="timer-lead">15分たちました。</p>
+        <div class="card urge-card">
+          <h2 id="urge-end-label">いまの衝動の強さ（0〜10・入れなくてもOK）</h2>
+          <div class="urge-scale" id="urge-end" role="group" aria-labelledby="urge-end-label"></div>
+          <p id="urge-compare" class="urge-compare" hidden></p>
+        </div>
         <p>いまの状態に近いほうを選んでください。</p>
         <button type="button" class="btn-choice" data-result="resisted">打たずにすんだ</button>
         <button type="button" class="btn-choice" data-result="played">打ってしまった</button>
@@ -75,6 +99,10 @@
         <label>きっかけ
           <select name="trigger" id="trigger-select"><option value="">（選ばない）</option></select>
         </label>
+        <div class="row">
+          <label>衝動（始め）<select name="urgeStart" class="urge-select"></select></label>
+          <label>衝動（終わり）<select name="urgeEnd" class="urge-select"></select></label>
+        </div>
         <label>使った額（円）<input type="number" name="amount" inputmode="numeric" min="0" step="1" placeholder="0"></label>
         <label>メモ<textarea name="memo" rows="3" maxlength="2000"></textarea></label>
         <p id="form-error" class="error" hidden></p>
@@ -86,10 +114,30 @@
       </form>
     </section>
 
+    <!-- 考え方 -->
+    <section id="view-hints" class="view" hidden>
+      <h1>考え方</h1>
+      <div class="card">
+        <h2>衝動は「波」</h2>
+        <p>打ちたい気持ちは、ずっと強いままではありません。上がって、いちばん高いところを越えると下がっていきます。15分待つのは、その波を越えるためです。</p>
+      </div>
+      <h2 class="section-h">頭の中の声に、言い返す</h2>
+      <div id="hint-thoughts"></div>
+      <h2 class="section-h">いまの体と気持ちをチェック</h2>
+      <div class="card"><ul id="hint-body" class="check-list"></ul></div>
+      <h2 class="section-h">波を小さくする工夫</h2>
+      <div class="card"><ul id="hint-tips" class="plain-list"></ul></div>
+      <h2 class="section-h">タイマー中のヒント（時間で切り替わります）</h2>
+      <div id="hint-stages"></div>
+    </section>
+
     <!-- 設定 -->
     <section id="view-settings" class="view" hidden>
       <h1>設定</h1>
       <form id="settings-form">
+        <label>落ち着いているときの自分から、ひとこと
+          <textarea name="letter" rows="3" placeholder="例：15分待てば、いつも楽になっている。帰ったらゆっくり風呂に入ろう。"></textarea>
+        </label>
         <label>やめたい理由（1行に1つ）
           <textarea name="reasons" rows="5" placeholder="例：家族との時間を守りたい&#10;例：貯金を増やしたい"></textarea>
         </label>
@@ -106,6 +154,7 @@
   <nav class="tabbar">
     <button type="button" data-view="home">ホーム</button>
     <button type="button" data-view="records">記録</button>
+    <button type="button" data-view="hints">考え方</button>
     <button type="button" data-view="settings">設定</button>
   </nav>
 

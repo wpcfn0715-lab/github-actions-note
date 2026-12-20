@@ -96,6 +96,21 @@ export function formatMMSS(ms) {
   return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
 }
 
+// タイマーの経過時間から、今どの段階のヒントを出すかを決める（ランダムではない）
+export function stageIndex(elapsedMs, stages) {
+  const min = Math.max(0, elapsedMs) / 60000;
+  for (let i = 0; i < stages.length; i++) if (min < stages[i].to) return i;
+  return stages.length - 1;
+}
+
+// 衝動の強さ 0〜10。空なら null（入れなくてよい）
+export function normalizeUrge(v) {
+  if (v === '' || v == null) return null;
+  const n = Number(v);
+  if (!Number.isInteger(n) || n < 0 || n > 10) throw new Error('衝動の強さは0〜10で選んでください');
+  return n;
+}
+
 // 記録の中身が正しいか確かめ、整えたものを返す（だめならエラー）
 export function normalizeRecord(input) {
   if (!isValidDateStr(input.date)) throw new Error('日付を正しく入れてください');
@@ -111,6 +126,8 @@ export function normalizeRecord(input) {
     trigger,
     amount,
     memo: String(input.memo || '').slice(0, 2000),
+    urgeStart: normalizeUrge(input.urgeStart),
+    urgeEnd: normalizeUrge(input.urgeEnd),
   };
   if (input.id != null) out.id = input.id;
   if (input.createdAt) out.createdAt = input.createdAt;
